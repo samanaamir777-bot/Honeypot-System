@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+*.pyc
+attempts.csv
+honeypot_logs.csv

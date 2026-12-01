@@ -1,0 +1,556 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Honeypot Security Dashboard</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #0b1120;
+            color: #e2e8f0;
+            font-family: Arial, sans-serif;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 230px;
+            background: #111b2e;
+            padding: 25px 18px;
+            border-right: 1px solid #26344a;
+        }
+
+        .logo {
+            color: #38bdf8;
+            font-size: 21px;
+            font-weight: bold;
+            margin-bottom: 45px;
+        }
+
+        .sidebar h4 {
+            color: #64748b;
+            font-size: 11px;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        .nav a {
+            display: block;
+            color: #94a3b8;
+            text-decoration: none;
+            padding: 14px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+        }
+
+        .nav a:hover,
+        .nav .active {
+            background: #1e3a5f;
+            color: #38bdf8;
+        }
+
+        .sidebar-bottom {
+            margin-top: 60px;
+            padding: 15px;
+            background: #1e293b;
+            border-radius: 10px;
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        /* MAIN CONTENT */
+
+        .main {
+            flex: 1;
+            padding: 30px;
+            min-width: 0;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        h1 {
+            font-size: 25px;
+            margin: 0 0 8px;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .status {
+            background: #123c32;
+            color: #4ade80;
+            padding: 10px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        /* STATISTICS CARDS */
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(150px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: #151f32;
+            border: 1px solid #26344a;
+            padding: 22px;
+            border-radius: 13px;
+        }
+
+        .card-title {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .number {
+            font-size: 32px;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .blue { color: #38bdf8; }
+        .green { color: #4ade80; }
+        .red { color: #fb7185; }
+        .purple { color: #c084fc; }
+
+        /* CONTENT PANELS */
+
+        .panels {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .panel {
+            background: #151f32;
+            border: 1px solid #26344a;
+            padding: 23px;
+            border-radius: 13px;
+            min-width: 0;
+        }
+
+        h2 {
+            font-size: 17px;
+            margin-top: 0;
+            margin-bottom: 22px;
+        }
+
+        .ip-row {
+            margin-bottom: 20px;
+        }
+
+        .ip-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-bottom: 9px;
+        }
+
+        .track {
+            background: #26344a;
+            height: 9px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .bar {
+            background: linear-gradient(90deg, #2563eb, #38bdf8);
+            height: 100%;
+            border-radius: 10px;
+        }
+
+        .security-box {
+            background: #321b2a;
+            border: 1px solid #713047;
+            padding: 16px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+        }
+
+        .security-box strong {
+            color: #fb7185;
+        }
+
+        .security-box p {
+            color: #cbd5e1;
+            font-size: 13px;
+        }
+
+        /* TABLES */
+
+        .table-panel {
+            background: #151f32;
+            border: 1px solid #26344a;
+            border-radius: 13px;
+            padding: 23px;
+            margin-bottom: 25px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 15px 12px;
+            text-align: left;
+            border-bottom: 1px solid #26344a;
+            font-size: 13px;
+        }
+
+        th {
+            color: #94a3b8;
+            font-weight: normal;
+        }
+
+        td {
+            color: #e2e8f0;
+        }
+
+        .normal {
+            color: #4ade80;
+            background: #123c32;
+            padding: 6px 10px;
+            border-radius: 15px;
+        }
+
+        .suspicious {
+            color: #fb7185;
+            background: #431b2b;
+            padding: 6px 10px;
+            border-radius: 15px;
+        }
+
+        .empty {
+            color: #94a3b8;
+            padding: 15px 0;
+        }
+
+        .footer {
+            text-align: center;
+            color: #64748b;
+            font-size: 12px;
+            padding: 20px;
+        }
+
+        @media (max-width: 1000px) {
+            .cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 700px) {
+            .layout {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .sidebar-bottom {
+                margin-top: 20px;
+            }
+
+            .main {
+                padding: 18px;
+            }
+
+            .panels {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="logo">🛡 HONEYPOT</div>
+
+        <h4>MAIN MENU</h4>
+
+        <div class="nav">
+            <a href="/admin" class="active">▦ Dashboard</a>
+            <a href="#statistics">◈ Security Statistics</a>
+            <a href="#activity">◷ Login Activities</a>
+            <a href="#honeypot">⚠ Honeypot Logs</a>
+            <a href="/">↩ Login Page</a>
+        </div>
+
+        <div class="sidebar-bottom">
+            <p>● Monitoring Active</p>
+            <small>Security Monitoring System</small>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN DASHBOARD -->
+
+    <main class="main">
+
+        <div class="topbar">
+
+            <div>
+                <h1>Security Dashboard</h1>
+                <div class="subtitle">
+                    Monitor login activities and suspicious access attempts
+                </div>
+            </div>
+
+            <div class="status">
+                ● SYSTEM ACTIVE
+            </div>
+
+        </div>
+
+
+        <!-- STATISTICS -->
+
+        <div class="cards" id="statistics">
+
+            <div class="card">
+                <div class="card-title">Total Login Attempts</div>
+                <div class="number blue">{{ total_attempts }}</div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Normal Attempts</div>
+                <div class="number green">{{ normal_attempts }}</div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Suspicious Attempts</div>
+                <div class="number red">{{ suspicious_attempts }}</div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Unique IP Addresses</div>
+                <div class="number purple">{{ unique_ips }}</div>
+            </div>
+
+        </div>
+
+
+        <!-- IP MONITORING AND ALERTS -->
+
+        <div class="panels">
+
+            <div class="panel">
+
+                <h2>◈ IP Address Monitoring</h2>
+
+                {% if ip_counts %}
+
+                    {% for ip, count in ip_counts.items() %}
+
+                    <div class="ip-row">
+
+                        <div class="ip-info">
+                            <span>{{ ip }}</span>
+                            <span>{{ count }} attempts</span>
+                        </div>
+
+                        <div class="track">
+                            <div class="bar"
+                                 style="width: {{ (count / total_attempts * 100) }}%;">
+                            </div>
+                        </div>
+
+                    </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <p class="empty">No IP activity recorded yet.</p>
+
+                {% endif %}
+
+            </div>
+
+
+            <div class="panel">
+
+                <h2>⚠ Security Overview</h2>
+
+                <div class="security-box">
+                    <strong>Suspicious Login Attempts</strong>
+                    <p>{{ suspicious_attempts }} suspicious attempts detected.</p>
+                </div>
+
+                <div class="security-box">
+                    <strong>Honeypot Access</strong>
+                    <p>{{ honeypot_logs|length }} honeypot visits recorded.</p>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- LOGIN ACTIVITY TABLE -->
+
+        <div class="table-panel" id="activity">
+
+            <h2>◷ Recent Login Activities</h2>
+
+<form method="GET" action="/admin"
+      style="display:flex; gap:12px; margin-bottom:20px; flex-wrap:wrap;">
+
+    <input
+        type="text"
+        name="search"
+        placeholder="Search username or IP address"
+        value="{{ search }}"
+        style="padding:12px; background:#0b1120; color:white;
+        border:1px solid #334155; border-radius:7px; flex:1;"
+    >
+
+    <select
+        name="status"
+        style="padding:12px; background:#0b1120; color:white;
+        border:1px solid #334155; border-radius:7px;">
+
+        <option value="All" {% if status_filter == "All" %}selected{% endif %}>
+            All Attempts
+        </option>
+
+        <option value="Normal" {% if status_filter == "Normal" %}selected{% endif %}>
+            Normal
+        </option>
+
+       <option value="Blocked" {% if status_filter == "Blocked" %}selected{% endif %}>
+    Blocked
+</option>
+
+    </select>
+
+    <button type="submit"
+        style="padding:12px 20px; background:#0284c7;
+        color:white; border:0; border-radius:7px; cursor:pointer;">
+        Search
+    </button>
+
+    <a href="/admin"
+       style="padding:12px; text-decoration:none;">
+        Reset
+    </a>
+
+</form>
+
+
+            <table>
+
+                <tr>
+                    <th>Username</th>
+                    <th>Date & Time</th>
+                    <th>IP Address</th>
+                    <th>Password Length</th>
+                    <th>Status</th>
+                </tr>
+
+                {% for attempt in filtered_attempts %}
+
+                <tr>
+                    <td>{{ attempt[0] }}</td>
+                    <td>{{ attempt[1] }}</td>
+                    <td>{{ attempt[2] }}</td>
+                    <td>{{ attempt[3] }}</td>
+
+                    <td>
+        {% if attempt|length >= 5 and attempt[4] == "Blocked" %}
+    <span class="suspicious">Blocked</span>
+{% else %}
+    <span class="normal">Normal</span>
+{% endif %}
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </table>
+
+            {% if not attempts %}
+                <p class="empty">No login activities recorded yet.</p>
+            {% endif %}
+
+        </div>
+
+
+        <!-- HONEYPOT LOGS -->
+
+        <div class="table-panel" id="honeypot">
+
+            <h2>⚠ Honeypot Access Logs</h2>
+
+            <table>
+
+                <tr>
+                    <th>IP Address</th>
+                    <th>Date & Time</th>
+                    <th>Activity</th>
+                </tr>
+
+                {% for log in honeypot_logs %}
+
+                <tr>
+                    <td>{{ log[0] }}</td>
+                    <td>{{ log[1] }}</td>
+                    <td><span class="suspicious">{{ log[2] }}</span></td>
+                </tr>
+
+                {% endfor %}
+
+            </table>
+
+            {% if not honeypot_logs %}
+                <p class="empty">No honeypot activity recorded yet.</p>
+            {% endif %}
+
+        </div>
+
+
+        <div class="footer">
+            Honeypot Security Monitoring System | Academic Project
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>
